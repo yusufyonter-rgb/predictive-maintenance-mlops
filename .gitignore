@@ -12,3 +12,7 @@ __pycache__/
 
 # Gizli bilgiler
 .env
+# MLflow dosyaları
+mlflow.db
+mlartifacts/
+mlruns/
