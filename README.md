@@ -4,7 +4,7 @@
 
 Bu proje, AI4I 2020 Predictive Maintenance veri setini kullanarak makinelerde meydana gelebilecek arızaları önceden tahmin etmeyi amaçlayan uçtan uca bir MLOps çalışmasıdır.
 
-Proje kapsamında veri analizi, veri ön işleme, makine öğrenmesi modellerinin eğitimi, model karşılaştırması, hiperparametre optimizasyonu, deney takibi ve model kayıt işlemleri gerçekleştirilmiştir.
+Proje kapsamında veri analizi, veri ön işleme, makine öğrenmesi modellerinin eğitimi, model karşılaştırması, hiperparametre optimizasyonu, deney takibi, model kayıt işlemleri ve model servisleştirme gerçekleştirilmiştir.
 
 ## Kullanılan Teknolojiler
 
@@ -15,12 +15,20 @@ Proje kapsamında veri analizi, veri ön işleme, makine öğrenmesi modellerini
 - Git ve DVC
 - MLflow
 - FastAPI
+- Streamlit
+- Uvicorn
 - Jupyter Notebook
 
 ## Proje Yapısı
 
 ```text
 predictive-maintenance-mlops/
+├── api/
+│   ├── __init__.py
+│   ├── main.py
+│   └── schemas.py
+├── frontend/
+│   └── app.py
 ├── data/
 │   └── raw/
 ├── notebooks/
@@ -60,6 +68,8 @@ Veri seti DVC kullanılarak versiyonlanmıştır.
 11. GridSearchCV ile hiperparametre optimizasyonu.
 12. MLflow Model Registry ile model kaydı ve test edilmesi.
 13. FastAPI ile tahmin servisinin oluşturulması.
+14. Streamlit ile kullanıcı arayüzünün geliştirilmesi.
+15. Git commit ve tag kullanılarak proje sürümlerinin yönetilmesi.
 
 ## Model Sonuçları
 
@@ -76,12 +86,22 @@ Random Forest modelinin test sonuçları:
 
 Model, MLflow Model Registry üzerinde `predictive-maintenance-rf` adıyla kaydedilmiştir.
 
+## MLflow Model Registry
+
+Model Registry üzerinden kayıtlı model yönetimi gerçekleştirilmiştir.
+
+- Model adı: `predictive-maintenance-rf`
+- Champion alias: `champion`
+- Challenger alias: `challenger`
+
+FastAPI uygulaması modeli MLflow Model Registry üzerinden yüklemektedir.
+
 ## Kurulum
 
 Projeyi yerel bilgisayarda çalıştırmak için:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/yusufyonter-rgb/predictive-maintenance-mlops.git
 cd predictive-maintenance-mlops
 python -m venv .venv
 ```
@@ -106,7 +126,11 @@ DVC veri setini indirin:
 dvc pull
 ```
 
-## MLflow'u Başlatma
+## Uygulamayı Çalıştırma
+
+Uygulama üç ayrı terminal üzerinden çalıştırılmaktadır.
+
+### 1. MLflow Sunucusu
 
 ```bash
 mlflow server --backend-store-uri sqlite:///mlflow.db --port 5000
@@ -116,16 +140,64 @@ MLflow arayüzü:
 
 `http://127.0.0.1:5000`
 
-## FastAPI'yi Başlatma
+### 2. FastAPI Sunucusu
 
 ```bash
-uvicorn main:app --reload
+uvicorn api.main:app --reload --reload-dir api --port 8000
 ```
 
-API dokümantasyonu:
+Swagger API dokümantasyonu:
 
 `http://127.0.0.1:8000/docs`
+
+Sağlık kontrolü:
+
+`http://127.0.0.1:8000/health`
+
+### 3. Streamlit Arayüzü
+
+```bash
+streamlit run frontend/app.py
+```
+
+Streamlit arayüzü:
+
+`http://localhost:8501`
+
+## API Endpointleri
+
+| Endpoint | Metot | Açıklama |
+|---|---|---|
+| `/` | GET | API ana sayfası |
+| `/health` | GET | API ve model durumunu kontrol eder |
+| `/predict` | POST | Makine verilerinden arıza tahmini yapar |
+
+## Test Sonuçları
+
+FastAPI ve Streamlit üzerinden iki farklı senaryo test edilmiştir.
+
+| Test | Arıza Tahmini | Arıza Olasılığı |
+|---|---:|---:|
+| Normal çalışma senaryosu | 0 | %0 |
+| Arıza senaryosu | 1 | %99 |
+
+API testlerinde HTTP 200 yanıtı alınmıştır.
+
+## Git Versiyonlama
+
+Proje geliştirme aşamaları Git commit sistemiyle takip edilmektedir.
+
+Önemli commitler:
+
+- FastAPI ile MLflow Model Registry entegrasyonu.
+- Streamlit ile makine arıza tahmin arayüzü.
+
+İlk tamamlanmış API ve arayüz sürümü:
+
+`v1.0.0`
 
 ## Sonuç
 
 Bu proje kapsamında veri versiyonlamadan model eğitimine, deney takibinden model kayıt ve servis işlemlerine kadar temel MLOps süreçleri uygulanmıştır.
+
+FastAPI ve Streamlit entegrasyonu sayesinde eğitilmiş model, kullanıcı girdileri üzerinden makine arızası tahmini yapabilecek şekilde servisleştirilmiştir.
